@@ -261,6 +261,59 @@ def cutout(im, labels, p=0.5):
     return labels
 
 
+def ire(im, labels, p=0.5, area=0.18, ratio=0.5, value='random',
+        area_min=None, area_max=None, aspect_min=0.5, aspect_max=2.0,
+        max_objects=None, min_bbox_size=4):
+    # Immediately Random Erase: bbox-aware random erasing inside object regions.
+    if not len(labels):
+        return
+
+    h, w = im.shape[:2]
+    erased = 0
+    indices = list(range(len(labels)))
+    random.shuffle(indices)
+    for i in indices:
+        if random.random() >= p:
+            continue
+
+        if max_objects is not None and erased >= max_objects:
+            break
+
+        label = labels[i]
+        x, y, bw, bh = label[1:5]
+        box_w, box_h = bw * w, bh * h
+        if min(box_w, box_h) < min_bbox_size:
+            continue
+
+        if area_min is not None or area_max is not None:
+            a_min = area if area_min is None else area_min
+            a_max = area if area_max is None else area_max
+            erase_area = box_w * box_h * random.uniform(a_min, a_max)
+            aspect = random.uniform(aspect_min, aspect_max)
+            erase_w = max(1, int(round(math.sqrt(erase_area * aspect))))
+            erase_h = max(1, int(round(math.sqrt(erase_area / aspect))))
+        else:
+            erase_w = max(1, int(box_w * random.uniform(ratio, 1.0)))
+            erase_h = max(1, int(box_h * random.uniform(area, area * 1.6)))
+
+        cx = int(x * w + random.uniform(-0.15, 0.15) * box_w)
+        cy = int(y * h + random.uniform(-0.15, 0.15) * box_h)
+        xmin = max(0, cx - erase_w // 2)
+        ymin = max(0, cy - erase_h // 2)
+        xmax = min(w, xmin + erase_w)
+        ymax = min(h, ymin + erase_h)
+
+        if xmax <= xmin or ymax <= ymin:
+            continue
+
+        if value == 'mean':
+            color = [int(x) for x in im[ymin:ymax, xmin:xmax].reshape(-1, 3).mean(0)]
+        else:
+            color = [random.randint(64, 191) for _ in range(3)]
+        im[ymin:ymax, xmin:xmax] = color
+        erased += 1
+
+
 def mixup(im, labels, im2, labels2):
     # Applies MixUp augmentation https://arxiv.org/pdf/1710.09412.pdf
     r = np.random.beta(32.0, 32.0)  # mixup ratio, alpha=beta=32.0

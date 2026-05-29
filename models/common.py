@@ -56,6 +56,31 @@ class DWConv(Conv):
         super().__init__(c1, c2, k, s, g=math.gcd(c1, c2), act=act)
 
 
+class ISB(nn.Module):
+    # Improved Stem Block: two 3x3 convolutions replacing the original 6x6 stride-2 stem.
+    def __init__(self, c1, c2, e=0.5):
+        super().__init__()
+        c_ = make_divisible(c2 * e, 8)
+        self.cv1 = Conv(c1, c_, 3, 2)
+        self.cv2 = Conv(c_, c2, 3, 1)
+
+    def forward(self, x):
+        return self.cv2(self.cv1(x))
+
+
+class LiteISB(nn.Module):
+    # Lightweight Improved Stem Block using depth-wise separable convolution.
+    def __init__(self, c1, c2, e=0.5):
+        super().__init__()
+        c_ = make_divisible(c2 * e, 8)
+        self.cv1 = Conv(c1, c_, 3, 2)
+        self.dw = DWConv(c_, c_, 3, 1)
+        self.pw = Conv(c_, c2, 1, 1)
+
+    def forward(self, x):
+        return self.pw(self.dw(self.cv1(x)))
+
+
 class TransformerLayer(nn.Module):
     # Transformer layer https://arxiv.org/abs/2010.11929 (LayerNorm layers removed for better performance)
     def __init__(self, c, num_heads):
@@ -427,7 +452,7 @@ class DetectMultiBackend(nn.Module):
             y = self.model.predict({'image': im})  # coordinates are xywh normalized
             if 'confidence' in y:
                 box = xywh2xyxy(y['coordinates'] * [[w, h, w, h]])  # xyxy pixels
-                conf, cls = y['confidence'].max(1), y['confidence'].argmax(1).astype(np.float)
+                conf, cls = y['confidence'].max(1), y['confidence'].argmax(1).astype(float)
                 y = np.concatenate((box, conf.reshape(-1, 1), cls.reshape(-1, 1)), 1)
             else:
                 k = 'var_' + str(sorted(int(k.replace('var_', '')) for k in y)[-1])  # output key
