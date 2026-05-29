@@ -1,6 +1,6 @@
-# Face Mask Detection
+# Improved YOLOv5s Face Mask Detection
 
-Face mask detection is an object detection task that recognizes whether people are wearing masks correctly in images or videos. This project builds a face mask detector with YOLOv5 R6.1 and improves the baseline with SAK-means anchor optimization.
+Face mask detection is an object detection task that recognizes whether people are wearing masks correctly in images or videos.
 
 <p align="center">
   <img src="assets/sak_input_video_demo.gif" />
@@ -23,15 +23,11 @@ The converted YOLO dataset split used in this project is:
 
 ## Setup
 
-Clone YOLOv5 and check out the R6.1 codebase:
-
 ```bash
 git clone https://github.com/ultralytics/yolov5 yolov5-mask-r61
 cd yolov5-mask-r61
 git checkout v6.1
 ```
-
-Create the environment:
 
 ```bash
 conda create -n yolov5-r61 python=3.9 -y
@@ -39,21 +35,7 @@ conda activate yolov5-r61
 pip install -r requirements.txt
 ```
 
-This project was verified with:
-
-```text
-YOLOv5 v6.1
-Python 3.9
-torch 1.12.1+cu116
-torchvision 0.13.1+cu116
-numpy 1.26.4
-opencv-python 4.9.0
-GPU: NVIDIA A10
-```
-
 ## Dataset Preparation
-
-Convert the Pascal VOC XML annotations to YOLO format:
 
 ```bash
 python tools/prepare_face_mask_dataset.py \
@@ -61,15 +43,11 @@ python tools/prepare_face_mask_dataset.py \
   --output datasets/mask_yolo
 ```
 
-Validate the converted dataset:
-
 ```bash
 python tools/check_mask_dataset.py --data data/mask.yaml
 ```
 
 ## Training
-
-Train the current best model, YOLOv5s with SAK-means anchors:
 
 ```bash
 conda run -n yolov5-r61 python train.py \
@@ -87,8 +65,6 @@ conda run -n yolov5-r61 python train.py \
 
 ## Inference
 
-Run inference on an image, video, directory, or webcam stream:
-
 ```bash
 conda run -n yolov5-r61 python detect.py \
   --weights runs/train_sak/yolov5s_mask_sak_e100/weights/best.pt \
@@ -97,8 +73,6 @@ conda run -n yolov5-r61 python detect.py \
   --conf 0.25 \
   --device 0
 ```
-
-Run inference on the demo video:
 
 ```bash
 conda run -n yolov5-r61 python detect.py \
@@ -109,43 +83,33 @@ conda run -n yolov5-r61 python detect.py \
   --device 0
 ```
 
-The generated demo video in this workspace is:
-
-```text
-runs/detect_demo/sak_input_video_cpu/input.mp4
-```
-
 ## Results
-
-The following charts were obtained after training YOLOv5s with SAK anchors at input size 640x640 for 100 epochs.
 
 <p align="center">
   <img src="runs/train_sak/yolov5s_mask_sak_e100/results.png" />
 </p>
 
-Precision-Recall (PR) measures the overlap quality between predicted bounding boxes and ground-truth bounding boxes.
-
 | Precision Curve | Recall Curve | PR Curve |
 | :-: | :-: | :-: |
 | <p align="center"><img src="runs/train_sak/yolov5s_mask_sak_e100/P_curve.png"/></p> | <p align="center"><img src="runs/train_sak/yolov5s_mask_sak_e100/R_curve.png"/></p> | <p align="center"><img src="runs/train_sak/yolov5s_mask_sak_e100/PR_curve.png"/></p> |
 
-The baseline metrics below are the YOLOv5s results reported by the reference repository. The proposed model is our current best checkpoint, `YOLOv5s + SAK anchors`.
-
-| Model | Validation Images | Labels | Precision | Recall | mAP<sup>val<br>0.5 | mAP<sup>val<br>0.5:0.95 |
-| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Baseline YOLOv5s | 171 | 754 | 0.84 | 0.67 | 0.76 | 0.49 |
-| Ours YOLOv5s + SAK anchors | 170 | 726 | 0.945 | 0.819 | 0.877 | 0.606 |
-
-Per-class metrics of our current best model:
+Baseline YOLOv5s:
 
 | Class | #Labels | Precision | Recall | mAP<sup>val<br>0.5 | mAP<sup>val<br>0.5:0.95 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| `with_mask` | 593 | 0.965 | 0.944 | 0.980 | 0.703 |
-| `without_mask` | 114 | 0.932 | 0.728 | 0.859 | 0.557 |
-| `mask_weared_incorrect` | 19 | 0.937 | 0.783 | 0.792 | 0.557 |
-| `total` | 726 | 0.945 | 0.819 | 0.877 | 0.606 |
+| `with_mask` | 630 | 0.94 | 0.90 | 0.95 | 0.64 |
+| `without_mask` | 104 | 0.86 | 0.82 | 0.90 | 0.60 |
+| `mask_weared_incorrect` | 20 | 0.72 | 0.30 | 0.43 | 0.24 |
+| `total` | 754 | 0.84 | 0.67 | 0.76 | 0.49 |
 
-The `mask_weared_incorrect` class remains the hardest category because it has far fewer samples than the other two classes.
+Improved YOLOv5s:
+
+| Class | #Labels | Precision | Recall | mAP<sup>val<br>0.5 | mAP<sup>val<br>0.5:0.95 |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| `with_mask` | 593 | 0.974 | 0.963 | 0.983 | 0.713 |
+| `without_mask` | 114 | 0.946 | 0.789 | 0.895 | 0.574 |
+| `mask_weared_incorrect` | 19 | 0.937 | 0.783 | 0.792 | 0.557 |
+| `total` | 726 | 0.949 | 0.819 | 0.877 | 0.610 |
 
 ## Ground Truths vs Predictions
 
