@@ -85,14 +85,6 @@ conda run -n yolov5-r61 python detect.py \
 
 ## Results
 
-<p align="center">
-  <img src="runs/train_sak/yolov5s_mask_sak_e100/results.png" />
-</p>
-
-| Precision Curve | Recall Curve | PR Curve |
-| :-: | :-: | :-: |
-| <p align="center"><img src="runs/train_sak/yolov5s_mask_sak_e100/P_curve.png"/></p> | <p align="center"><img src="runs/train_sak/yolov5s_mask_sak_e100/R_curve.png"/></p> | <p align="center"><img src="runs/train_sak/yolov5s_mask_sak_e100/PR_curve.png"/></p> |
-
 Baseline YOLOv5s:
 
 | Class | #Labels | Precision | Recall | mAP<sup>val<br>0.5 | mAP<sup>val<br>0.5:0.95 |
@@ -110,14 +102,6 @@ Improved YOLOv5s:
 | `without_mask` | 114 | 0.946 | 0.789 | 0.895 | 0.574 |
 | `mask_weared_incorrect` | 19 | 0.937 | 0.783 | 0.792 | 0.557 |
 | `total` | 726 | 0.949 | 0.819 | 0.877 | 0.610 |
-
-## Ground Truths vs Predictions
-
-| Ground Truth | Prediction |
-| :-: | :-: |
-| ![](runs/train_sak/yolov5s_mask_sak_e100/val_batch0_labels.jpg) | ![](runs/train_sak/yolov5s_mask_sak_e100/val_batch0_pred.jpg) |
-| ![](runs/train_sak/yolov5s_mask_sak_e100/val_batch1_labels.jpg) | ![](runs/train_sak/yolov5s_mask_sak_e100/val_batch1_pred.jpg) |
-| ![](runs/train_sak/yolov5s_mask_sak_e100/val_batch2_labels.jpg) | ![](runs/train_sak/yolov5s_mask_sak_e100/val_batch2_pred.jpg) |
 
 ## Reference
 
